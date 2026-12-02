@@ -1,0 +1,935 @@
+<!DOCTYPE html>
+<html lang="ja" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>旧約聖書 読書課題 | Old Testament Reading Challenge</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Noto+Sans+JP:wght@300;400;500;700&family=Noto+Serif+JP:wght@400;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Inter"', '"Noto Sans JP"', 'sans-serif'],
+            serif: ['"Noto Serif JP"', 'serif'],
+          },
+          colors: {
+            slate: {
+              850: '#151e2e',
+              925: '#0b1120',
+              950: '#070b14',
+            },
+            gold: {
+              400: '#fbbf24',
+              500: '#d97706',
+              600: '#b45309',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* カスタムスクロールバーと微細なアニメーション */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.25);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(148, 163, 184, 0.45);
+    }
+
+    .card-tile {
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+                  box-shadow 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+                  border-color 0.28s ease,
+                  background-color 0.28s ease;
+    }
+    .card-tile:hover {
+      transform: translateY(-3px);
+    }
+    .card-tile:active {
+      transform: translateY(0px) scale(0.99);
+    }
+
+    /* モーダルのトランジション */
+    .modal-backdrop {
+      transition: opacity 0.25s ease;
+    }
+    .modal-panel {
+      transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.25s ease;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen antialiased selection:bg-amber-500/30 selection:text-amber-200 transition-colors duration-300">
+
+  <!-- 背景の微細なグリッド装飾 -->
+  <div class="fixed inset-0 pointer-events-none opacity-[0.03] dark:opacity-[0.04]"
+       style="background-image: radial-gradient(#94a3b8 1px, transparent 1px); background-size: 28px 28px;">
+  </div>
+
+  <!-- メインコンテナ -->
+  <div class="relative max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
+
+    <!-- ヘッダー＆進捗ダッシュボード -->
+    <header class="mb-10 sm:mb-12">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+        <div>
+          <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full text-xs font-medium tracking-wider uppercase bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-500/20 mb-3">
+            <span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>
+            Old Testament Study
+          </div>
+          <h1 class="font-serif text-3xl sm:text-4xl font-bold tracking-tight text-slate-900 dark:text-white">
+            旧約聖書 読書課題
+          </h1>
+          <p class="mt-2 text-sm sm:text-base text-slate-600 dark:text-slate-400">
+            全13の預言と詩篇を巡るアドベント・リーディング。カードをタップして聖句と公式テキストを開きます。
+          </p>
+        </div>
+
+        <!-- テーマ切替 & リセット操作 -->
+        <div class="flex items-center gap-2 self-start sm:self-end">
+          <button id="theme-toggle" type="button" aria-label="テーマ切り替え"
+                  class="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:border-slate-300 dark:hover:border-slate-700 transition-colors shadow-sm">
+            <!-- Sun Icon -->
+            <svg id="icon-sun" class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m6.364.386l-1.591 1.591M21 12h-2.25m-.386 6.364l-1.591-1.591M12 18.75V21m-4.773-4.227l-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0z" />
+            </svg>
+            <!-- Moon Icon -->
+            <svg id="icon-moon" class="w-4 h-4 block dark:hidden" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21.752 15.002A9.718 9.718 0 0118 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 003 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 009.002-5.998z" />
+            </svg>
+          </button>
+
+          <button id="reset-trigger" type="button"
+                  class="px-3 py-2 rounded-xl text-xs font-medium bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:border-rose-200 dark:hover:border-rose-900/50 transition-colors shadow-sm">
+            進捗リセット
+          </button>
+        </div>
+      </div>
+
+      <!-- 進捗状況パネル -->
+      <div class="rounded-2xl bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border border-slate-200/80 dark:border-slate-800/80 p-5 sm:p-6 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-4 mb-3">
+          <div class="flex items-center gap-3">
+            <span class="text-xs font-semibold uppercase tracking-widest text-slate-400 dark:text-slate-500">Progress</span>
+            <span id="status-message" class="text-xs px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-medium">
+              読書を始めましょう
+            </span>
+          </div>
+          <div class="flex items-baseline gap-2">
+            <span id="completed-count" class="text-2xl sm:text-3xl font-semibold tracking-tight text-slate-900 dark:text-white">0</span>
+            <span class="text-sm text-slate-400 dark:text-slate-500">/ 13 完了</span>
+            <span id="completed-percent" class="ml-2 text-xs font-mono font-medium px-2 py-0.5 rounded-md bg-amber-500/10 text-amber-700 dark:text-amber-300">0%</span>
+          </div>
+        </div>
+
+        <!-- プログレスバー -->
+        <div class="w-full h-2.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+          <div id="progress-bar" class="h-full bg-gradient-to-r from-amber-500 via-amber-400 to-emerald-400 rounded-full transition-all duration-500 ease-out" style="width: 0%"></div>
+        </div>
+
+        <!-- 完了バナー (13/13達成時のみ表示) -->
+        <div id="celebration-banner" class="hidden mt-4 pt-4 border-t border-slate-200/70 dark:border-slate-800 flex items-center justify-between gap-3 text-sm text-emerald-700 dark:text-emerald-300">
+          <div class="flex items-center gap-2.5">
+            <span class="flex items-center justify-center w-6 h-6 rounded-full bg-emerald-500/20 text-emerald-500">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+              </svg>
+            </span>
+            <span class="font-medium">おめでとうございます！すべての聖書の読書課題（全13項目）を達成しました。</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- フィルター＆クイックリンクバー -->
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+      <div class="inline-flex p-1 rounded-xl bg-slate-200/70 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-medium">
+        <button type="button" data-filter="all" class="filter-btn px-3 py-1.5 rounded-lg bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm transition-all">
+          すべて (13)
+        </button>
+        <button type="button" data-filter="unread" class="filter-btn px-3 py-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-all">
+          未読
+        </button>
+        <button type="button" data-filter="completed" class="filter-btn px-3 py-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-all">
+          完了済み
+        </button>
+      </div>
+
+      <a href="https://www.churchofjesuschrist.org/study/scriptures/ot?lang=jpn" target="_blank" rel="noopener noreferrer"
+         class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 dark:text-slate-400 hover:text-amber-600 dark:hover:text-amber-300 transition-colors">
+        <span>旧約聖書 目次（教会公式サイト）</span>
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25" />
+        </svg>
+      </a>
+    </div>
+
+    <!-- 13のアドベントカレンダー・グリッド -->
+    <main>
+      <div id="cards-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+        <!-- JavaScriptで動的に生成 -->
+      </div>
+      <div id="empty-filter-state" class="hidden text-center py-16 px-4 rounded-2xl border border-dashed border-slate-300 dark:border-slate-800">
+        <p class="text-sm text-slate-500 dark:text-slate-400">該当する課題はありません。</p>
+      </div>
+    </main>
+
+    <!-- フッター -->
+    <footer class="mt-14 pt-6 border-t border-slate-200/70 dark:border-slate-800/70 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-400 dark:text-slate-500">
+      <p>聖典リンク先：末日聖徒イエス・キリスト教会 公式聖典（日本語版）</p>
+      <p>進捗と学習メモはこのブラウザに自動保存されます</p>
+    </footer>
+  </div>
+
+  <!-- 聖句リーダー・モーダル -->
+  <div id="scripture-modal" class="fixed inset-0 z-50 hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <!-- 背景オーバーレイ -->
+    <div id="modal-backdrop" class="modal-backdrop fixed inset-0 bg-slate-950/75 backdrop-blur-sm opacity-0"></div>
+
+    <!-- モーダルコンテナ -->
+    <div class="fixed inset-0 overflow-y-auto p-4 sm:p-6 flex items-center justify-center">
+      <div id="modal-panel" class="modal-panel relative w-full max-w-2xl rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden opacity-0 translate-y-4">
+
+        <!-- モーダルトップバー -->
+        <div class="flex items-center justify-between px-6 py-4 border-b border-slate-100 dark:border-slate-800/80 bg-slate-50/60 dark:bg-slate-950/40">
+          <div class="flex items-center gap-3">
+            <span id="modal-step-badge" class="font-mono text-xs font-semibold px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/20">
+              DAY 01
+            </span>
+            <span id="modal-book-label" class="text-xs font-medium text-slate-500 dark:text-slate-400">
+              イザヤ書
+            </span>
+          </div>
+
+          <div class="flex items-center gap-1.5">
+            <button id="modal-prev" type="button" title="前の課題"
+                    class="p-2 rounded-xl text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white hover:bg-slate-200/60 dark:hover:bg-slate-800 transition-colors disabled:opacity-30 disabled:pointer-events-none">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
+              </svg>
+            </button>
+            <button id="modal-next" type="button" title="次の課題"
+                    class="p-2 rounded-xl text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white hover:bg-slate-200/60 dark:hover:bg-slate-800 transition-colors disabled:opacity-30 disabled:pointer-events-none">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
+              </svg>
+            </button>
+            <div class="w-px h-4 bg-slate-200 dark:bg-slate-800 mx-1"></div>
+            <button id="modal-close" type="button" aria-label="閉じる"
+                    class="p-2 rounded-xl text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white hover:bg-slate-200/60 dark:hover:bg-slate-800 transition-colors">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- モーダル本文 -->
+        <div class="p-6 sm:p-8 max-h-[78vh] overflow-y-auto space-y-6">
+          <!-- タイトル＆テーマ -->
+          <div>
+            <h2 id="modal-title" class="font-serif text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white tracking-tight">
+              イザヤ 1–2章
+            </h2>
+            <p id="modal-theme" class="mt-1.5 text-sm font-medium text-amber-600 dark:text-amber-400">
+              悔い改めの招きと末日の主の宮の山
+            </p>
+          </div>
+
+          <!-- 公式聖典で全文を読むボタン群 -->
+          <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200/80 dark:border-slate-800">
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+                <svg class="w-4 h-4 text-amber-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25" />
+                </svg>
+                末日聖徒イエス・キリスト教会 公式聖典で読む
+              </span>
+              <span class="text-[11px] text-slate-400">別タブで開きます</span>
+            </div>
+            <div id="modal-chapter-links" class="flex flex-wrap gap-2.5">
+              <!-- JSで章ごとのリンクボタンを生成 -->
+            </div>
+          </div>
+
+          <!-- 代表的な聖句（日本語抜粋） -->
+          <div class="relative rounded-2xl bg-gradient-to-br from-amber-500/[0.06] to-transparent dark:from-amber-400/[0.06] dark:to-slate-900/40 border border-amber-500/20 p-5 sm:p-6">
+            <div class="flex items-center justify-between mb-2.5">
+              <span id="modal-verse-ref" class="text-xs font-serif font-semibold text-amber-700 dark:text-amber-300">
+                イザヤ 1:18
+              </span>
+              <button id="copy-verse-btn" type="button" class="text-xs text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 inline-flex items-center gap-1 transition-colors">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15.666 3.888A2.25 2.25 0 0013.5 2.25h-3c-1.03 0-1.9.693-2.166 1.638m7.332 0c.055.194.084.4.084.612v0a.75.75 0 01-.75.75H9a.75.75 0 01-.75-.75v0c0-.212.03-.418.084-.612m7.332 0c.646.049 1.288.11 1.927.184 1.1.128 1.907 1.077 1.907 2.185V19.5a2.25 2.25 0 01-2.25 2.25H6.75A2.25 2.25 0 014.5 19.5V6.257c0-1.108.806-2.057 1.907-2.185a48.208 48.208 0 011.927-.184" />
+                </svg>
+                <span id="copy-verse-label">聖句をコピー</span>
+              </button>
+            </div>
+            <blockquote id="modal-verse-text" class="font-serif text-base sm:text-lg leading-relaxed text-slate-800 dark:text-slate-100">
+              <!-- 聖句テキスト -->
+            </blockquote>
+          </div>
+
+          <!-- 章の解説・学習のポイント -->
+          <div>
+            <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-2">
+              章の概要と学習のポイント
+            </h3>
+            <p id="modal-summary" class="text-sm sm:text-base leading-relaxed text-slate-600 dark:text-slate-300">
+              <!-- 解説文 -->
+            </p>
+          </div>
+
+          <!-- 学習メモ・印象に残ったこと -->
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <label for="modal-notes" class="text-xs font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+                個人の学習メモ・感想
+              </label>
+              <span id="note-saved-indicator" class="text-[11px] text-emerald-500 opacity-0 transition-opacity">保存しました</span>
+            </div>
+            <textarea id="modal-notes" rows="3" placeholder="心に残った聖句や感じた御霊の促しを書き留めましょう..."
+                      class="w-full rounded-2xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800 px-4 py-3 text-sm text-slate-800 dark:text-slate-200 placeholder-slate-400 dark:placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-amber-500/40 focus:border-amber-500 transition-all"></textarea>
+          </div>
+        </div>
+
+        <!-- モーダルフッター（完了トグルボタン） -->
+        <div class="px-6 py-4 bg-slate-50/80 dark:bg-slate-950/60 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between gap-4">
+          <button id="modal-complete-btn" type="button"
+                  class="w-full py-3 px-5 rounded-2xl font-medium text-sm flex items-center justify-center gap-2.5 transition-all shadow-sm">
+            <!-- JSで状態を切り替え -->
+          </button>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- リセット確認用カスタムダイアログ（alert/confirmの代替） -->
+  <div id="reset-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4">
+    <div id="reset-backdrop" class="fixed inset-0 bg-slate-950/75 backdrop-blur-sm"></div>
+    <div class="relative w-full max-w-sm rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 shadow-2xl">
+      <h3 class="text-lg font-semibold text-slate-900 dark:text-white">進捗をリセットしますか？</h3>
+      <p class="mt-2 text-sm text-slate-600 dark:text-slate-400">
+        すべての完了チェックが未読状態に戻ります。（入力した学習メモは保持されます）
+      </p>
+      <div class="mt-6 flex items-center justify-end gap-2.5">
+        <button id="reset-cancel" type="button" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+          キャンセル
+        </button>
+        <button id="reset-confirm" type="button" class="px-4 py-2 rounded-xl text-sm font-medium bg-rose-600 hover:bg-rose-500 text-white transition-colors">
+          リセットする
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // 13の聖書読書課題データ（末日聖徒イエス・キリスト教会公式URLスラッグ対応）
+    const READING_TASKS = [
+      {
+        id: 1,
+        number: "01",
+        title: "イザヤ 1–2章",
+        bookName: "イザヤ書",
+        bookSlug: "isa",
+        chapters: [1, 2],
+        theme: "悔い改めの招きと末日の主の宮の山",
+        verseRef: "イザヤ 1:18 / 2:2",
+        verseText: "「主は言われる、さあ、われわれは互に論じよう。たといあなたがたの罪は緋のようであっても、雪のように白くなるのだ。」／「終わりの日に、主の宮の山はもろもろの山のかしらとして堅く立ち、もろもろの峰よりも高くあげられ、すべての国民はこれに流れてくる。」",
+        summary: "第1章では、形式的な礼拝ではなく心からの悔い改めと正義を求める主の招きが語られます。第2章では、終わりの日に主の宮（神殿）の山が立てられ、諸国民が集まり、主の道を学び、剣を打ち直してすきとする平和の時代が預言されています。"
+      },
+      {
+        id: 2,
+        number: "02",
+        title: "イザヤ 6章",
+        bookName: "イザヤ書",
+        bookSlug: "isa",
+        chapters: [6],
+        theme: "主の栄光の示現と預言者の召し",
+        verseRef: "イザヤ 6:8",
+        verseText: "「わたしはまた主の言われる声を聞いた、『わたしはだれをつかわそうか。だれがわれわれのために行くだろうか』。その時わたしは言った、『ここにわたしがおります。わたしをおつかわしください』。」",
+        summary: "高くあげられた御座に座す主の栄光を見たイザヤは、自らの不完全さを悟りますが、祭壇の炭火によって清められます。そして「だれがわれわれのために行くだろうか」という主の問いに対し、自ら進んで主の使者となる決意を応答します。"
+      },
+      {
+        id: 3,
+        number: "03",
+        title: "イザヤ 9章",
+        bookName: "イザヤ書",
+        bookSlug: "isa",
+        chapters: [9],
+        theme: "暗闇に輝く大いなる光と平和の君の降誕",
+        verseRef: "イザヤ 9:6",
+        verseText: "「ひとりのみどりごがわれわれのために生れた、ひとりの男の子がわれわれに与えられた。まつりごとはその肩にあり、その名は『霊妙なる議士、大能の神、とこしえの父、平和の君』ととなえられる。」",
+        summary: "暗闇の中を歩む民が「大いなる光」を見るという救い主イエス・キリストの降誕に関する最も有名なメシヤ預言の一つです。主の統治と平和は増し加わって限りなく、正義と公義をもって永遠に支えられることが宣言されます。"
+      },
+      {
+        id: 4,
+        number: "04",
+        title: "イザヤ 11–12章",
+        bookName: "イザヤ書",
+        bookSlug: "isa",
+        chapters: [11, 12],
+        theme: "エッサイの根からの若枝と福音の回復",
+        verseRef: "イザヤ 11:1–2 / 12:2",
+        verseText: "「エッサイの株から一つの芽が出、その根から一つの若枝が生えて実を結び、その上に主の霊がとどまる。」／「見よ、神はわが救である、わたしは信頼して恐れることはない。」",
+        summary: "第11章では、主の霊に満たされた救い主の義の裁き、福千年における被造物の調和、そして末日に諸国民の旗として立てられるイスラエルの集合（回復）が描かれます。第12章は、救いの井戸から喜びをもって水をくむ感謝と賛美の歌です。"
+      },
+      {
+        id: 5,
+        number: "05",
+        title: "イザヤ 29章",
+        bookName: "イザヤ書",
+        bookSlug: "isa",
+        chapters: [29],
+        theme: "封じられた書の出現と「驚くべき業」",
+        verseRef: "イザヤ 29:14",
+        verseText: "「それゆえ、見よ、わたしは再びこの民に驚くべき業を行い、驚くべき奇しい業を行う。その知恵ある者の知恵は滅び、そのさとき者のさときは隠れる。」",
+        summary: "背教の暗闇の中で、口先だけで神を敬い心が離れている状態と、預言や啓示が閉ざされる様子が語られます。しかし主は再び「驚くべき業（福音の回復とモルモン書の出現）」を行い、封じられた書物の言葉を謙遜な者に現されることを約束されます。"
+      },
+      {
+        id: 6,
+        number: "06",
+        title: "イザヤ 49章",
+        bookName: "イザヤ書",
+        bookSlug: "isa",
+        chapters: [49],
+        theme: "手のひらに彫られた民と主の永遠の愛",
+        verseRef: "イザヤ 49:15–16",
+        verseText: "「女がその乳のみ子を忘れて、その腹の子をかわいがらないことがあろうか。たとい彼らが忘れることがあっても、わたしはあなたを忘れることはない。見よ、わたしは手のひらにあなたを彫り刻んだ。」",
+        summary: "キリストが「諸国民の光」として地の果てにまで救いをもたらす使命が語られます。見捨てられたと感じる民に対し、主は母親が乳飲み子を忘れること以上に決してあなたを忘れないと語り、贖いの傷跡とともに手のひらに彫り刻んでいることを証されます。"
+      },
+      {
+        id: 7,
+        number: "07",
+        title: "イザヤ 53章",
+        bookName: "イザヤ書",
+        bookSlug: "isa",
+        chapters: [53],
+        theme: "苦難の僕とイエス・キリストの贖罪",
+        verseRef: "イザヤ 53:4–5",
+        verseText: "「まことに彼はわれわれの病を負い、われわれの悲しみをになった。…彼はわれわれのとがのために傷つけられ、われわれの不義のために砕かれたのだ。彼はみずから懲らしめをうけて、われわれに平安を与え、その打たれた傷によって、われわれはいやされたのだ。」",
+        summary: "旧約聖書の中で最も深く救い主の贖罪を描写した章です。メシヤが人々から侮られながらも、私たちの病と悲しみを負い、すべての人の罪の身代わりとして沈黙のうちに苦しみを受け、多くの人を義とすることが預言されています。"
+      },
+      {
+        id: 8,
+        number: "08",
+        title: "イザヤ 58章",
+        bookName: "イザヤ書",
+        bookSlug: "isa",
+        chapters: [58],
+        theme: "真の断食の律法と安息日の祝福",
+        verseRef: "イザヤ 58:6–7",
+        verseText: "「わたしが選ぶところの断食は、悪のなわを解き、くびきのひもをゆるめ、しえたげられる者を放ち去らせ、すべてのくびきを折ることではないか。また飢えた者に、あなたのパンを分け与え、さすらえる貧しい者を、あなたの家に入れることではないか。」",
+        summary: "神が喜ばれる「真の断食」とは、単なる食事の節制ではなく、束縛を解き、飢えた者にパンを分け与え、困窮する者を助ける愛の奉仕であることが教えられます。また、安息日を「喜びの日」として尊ぶ者に与えられる霊的な光と導きの祝福が約束されます。"
+      },
+      {
+        id: 9,
+        number: "09",
+        title: "イザヤ 61章",
+        bookName: "イザヤ書",
+        bookSlug: "isa",
+        chapters: [61],
+        theme: "心の砕かれた者をいやす救い主の使命",
+        verseRef: "イザヤ 61:1",
+        verseText: "「主なる神の霊がわたしに臨んだ。これは主がわたしに油をそそいで、貧しい者に福音を宣べ伝えることをゆだねられたためである。主はわたしをつかわして、心の砕かれた者をいやし、捕われ人に放免を告げ、縛られている者に解放を告げ…」",
+        summary: "イエス・キリストご自身がナザレの会堂で朗読し、「この聖句は今日成就した」と宣言された章です。主は悲しむ者に「灰に代えて冠を、悲しみに代えて喜びの油を」与え、義の樫の木として神の栄光を現す者へと変えてくださいます。"
+      },
+      {
+        id: 10,
+        number: "10",
+        title: "詩篇 23–24章",
+        bookName: "詩篇",
+        bookSlug: "ps",
+        chapters: [23, 24],
+        theme: "良き牧者なる主と栄光の王の入城",
+        verseRef: "詩篇 23:1 / 24:3–4",
+        verseText: "「主はわたしの牧者であって、わたしには乏しいことがない。」／「だれが主の山に登りうるか。だれがその聖所に立ちうるか。手が清く、心のいさぎよい者…」",
+        summary: "第23篇では、緑の牧場と憩いの水辺に導き、死の陰の谷でも共に歩んでくださる良き牧者への全幅の信頼が歌われます。第24篇では、主の山（神殿）に登るために求められる「清い手といさぎよい心」、そして栄光の王の凱旋が賛美されます。"
+      },
+      {
+        id: 11,
+        number: "11",
+        title: "ダニエル 1–3章",
+        bookName: "ダニエル書",
+        bookSlug: "daniel",
+        chapters: [1, 2, 3],
+        theme: "節制の祝福、末日の神の王国、火の炉の信仰",
+        verseRef: "ダニエル 2:44 / 3:17–18",
+        verseText: "「天の神は一つの国を立てられます。これはいつまでも滅びることがなく…永遠に立つでしょう。」／「わたしたちの仕えている神は、その燃える火の炉からわたしたちを救い出すことができます。…たといそうでなくても、わたしたちはあなたの神々に仕えず…」",
+        summary: "第1章では王の食事を断り知恵を受けたダニエルたちの節制（知恵の言葉の模範）、第2章では人手によらず切り出された石が全地に満ちる「末日の神の王国」の夢の解き明かし、第3章では燃える火の炉の中でも神を信頼し抜いた三人の若者の信仰が描かれます。"
+      },
+      {
+        id: 12,
+        number: "12",
+        title: "ダニエル 6章",
+        bookName: "ダニエル書",
+        bookSlug: "daniel",
+        chapters: [6],
+        theme: "日々の祈りの習慣と獅子の穴からの救い",
+        verseRef: "ダニエル 6:10 / 6:22",
+        verseText: "「ダニエルはその文書に署名されたことを知ったが、なお自分の家に帰り、…日に三度ずつひざまずいて祈り、その神に感謝した。」／「わたしの神がその使をおくって、ししの口を閉ざされたので、ししはわたしを害しませんでした。」",
+        summary: "王以外の者に祈ることを禁じる法令が出された後も、ダニエルは変わらず一日三度エルサレムに向かってひざまずき祈り続けました。獅子の穴に投げ込まれながらも、神に信頼したゆえに傷一つ負わず救い出され、生ける神の力が証しされます。"
+      },
+      {
+        id: 13,
+        number: "13",
+        title: "マラキ 3章",
+        bookName: "マラキ書",
+        bookSlug: "mal",
+        chapters: [3],
+        theme: "主の再臨への備えと什分の一の約束",
+        verseRef: "マラキ 3:10",
+        verseText: "「万軍の主は言われる、わたしの宮に食物のあるように、十分の一全部をわたしの倉に携えてきなさい。これをもってわたしを試み、わたしが天の窓を開いて、あふるる恵みを、あなたがたに注ぐか否かを見なさい。」",
+        summary: "主の道を備える使者の遣わしと、再臨の日に耐えうる清めが語られます。また、主のものを盗むことなく什分の一と捧げ物を忠実に納める者に対し、「天の窓を開いてあふるる恵みを注ぐ」という主の直接の約束が記されています。"
+      }
+    ];
+
+    // ストレージキー
+    const STORAGE_KEYS = {
+      COMPLETED: 'ot_reading_completed_v1',
+      NOTES: 'ot_reading_notes_v1',
+      THEME: 'ot_reading_theme_v1'
+    };
+
+    // アプリケーション状態
+    let state = {
+      completed: new Set(),
+      notes: {},
+      filter: 'all',
+      activeTaskId: null
+    };
+
+    // 初期化処理
+    function init() {
+      loadState();
+      initTheme();
+      renderCards();
+      updateProgressUI();
+      bindEvents();
+    }
+
+    function loadState() {
+      try {
+        const savedCompleted = JSON.parse(localStorage.getItem(STORAGE_KEYS.COMPLETED) || '[]');
+        state.completed = new Set(savedCompleted);
+        state.notes = JSON.parse(localStorage.getItem(STORAGE_KEYS.NOTES) || '{}');
+      } catch (e) {
+        console.error('Failed to load state:', e);
+      }
+    }
+
+    function saveCompleted() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.COMPLETED, JSON.stringify([...state.completed]));
+      } catch (e) {
+        console.error('Failed to save completed state:', e);
+      }
+    }
+
+    function saveNotes() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.NOTES, JSON.stringify(state.notes));
+      } catch (e) {
+        console.error('Failed to save notes:', e);
+      }
+    }
+
+    // ダーク/ライトテーマ管理
+    function initTheme() {
+      const savedTheme = localStorage.getItem(STORAGE_KEYS.THEME);
+      if (savedTheme === 'light') {
+        document.documentElement.classList.remove('dark');
+      } else {
+        document.documentElement.classList.add('dark');
+      }
+    }
+
+    function toggleTheme() {
+      const isDark = document.documentElement.classList.toggle('dark');
+      localStorage.setItem(STORAGE_KEYS.THEME, isDark ? 'dark' : 'light');
+    }
+
+    // 公式聖典URL生成
+    function getChurchScriptureUrl(bookSlug, chapter) {
+      return `https://www.churchofjesuschrist.org/study/scriptures/ot/${bookSlug}/${chapter}?lang=jpn`;
+    }
+
+    // カード一覧の描画
+    function renderCards() {
+      const grid = document.getElementById('cards-grid');
+      const emptyState = document.getElementById('empty-filter-state');
+      grid.innerHTML = '';
+
+      const filteredTasks = READING_TASKS.filter(task => {
+        const isDone = state.completed.has(task.id);
+        if (state.filter === 'completed') return isDone;
+        if (state.filter === 'unread') return !isDone;
+        return true;
+      });
+
+      if (filteredTasks.length === 0) {
+        emptyState.classList.remove('hidden');
+        return;
+      } else {
+        emptyState.classList.add('hidden');
+      }
+
+      filteredTasks.forEach(task => {
+        const isDone = state.completed.has(task.id);
+        const hasNote = Boolean(state.notes[task.id] && state.notes[task.id].trim().length > 0);
+
+        const card = document.createElement('article');
+        card.className = `card-tile group relative rounded-2xl p-5 sm:p-6 cursor-pointer border select-none flex flex-col justify-between ${
+          isDone
+            ? 'bg-amber-50/70 dark:bg-slate-900/95 border-amber-400/60 dark:border-amber-500/40 shadow-sm'
+            : 'bg-white dark:bg-slate-900/70 border-slate-200/90 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 shadow-sm'
+        }`;
+
+        card.innerHTML = `
+          <div>
+            <!-- 上段：アドベント番号と完了チェックボタン -->
+            <div class="flex items-center justify-between gap-2 mb-4">
+              <div class="flex items-center gap-2">
+                <span class="font-mono text-xs font-semibold tracking-wider px-2.5 py-1 rounded-lg ${
+                  isDone
+                    ? 'bg-amber-500/20 text-amber-800 dark:text-amber-300'
+                    : 'bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 group-hover:text-slate-800 dark:group-hover:text-slate-200'
+                } transition-colors">
+                  ${task.number}
+                </span>
+                <span class="text-xs font-medium text-slate-400 dark:text-slate-500">
+                  ${task.bookName}
+                </span>
+                ${hasNote ? `
+                  <span title="学習メモあり" class="inline-flex items-center text-amber-500">
+                    <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20">
+                      <path d="M5.433 13.917l1.262-3.155A4 4 0 017.58 9.42l6.92-6.918a2.121 2.121 0 013 3l-6.92 6.918c-.383.383-.84.685-1.343.886l-3.154 1.262a.5.5 0 01-.65-.65z" />
+                    </svg>
+                  </span>
+                ` : ''}
+              </div>
+
+              <!-- クイック完了トグル -->
+              <button type="button"
+                      data-toggle-id="${task.id}"
+                      aria-label="${isDone ? '未読に戻す' : '完了としてマーク'}"
+                      title="${isDone ? '完了済み（クリックで解除）' : '完了にする'}"
+                      class="quick-check-btn w-8 h-8 rounded-full flex items-center justify-center border transition-all ${
+                        isDone
+                          ? 'bg-emerald-500 border-emerald-500 text-white shadow-sm shadow-emerald-500/30'
+                          : 'bg-slate-50 dark:bg-slate-800/80 border-slate-200 dark:border-slate-700 text-transparent hover:border-amber-400 dark:hover:border-amber-500'
+                      }">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+                </svg>
+              </button>
+            </div>
+
+            <!-- 中段：聖句タイトル＆テーマ -->
+            <h2 class="font-serif text-xl sm:text-2xl font-bold tracking-tight ${
+              isDone ? 'text-slate-900 dark:text-amber-100' : 'text-slate-900 dark:text-white group-hover:text-amber-600 dark:group-hover:text-amber-300'
+            } transition-colors">
+              ${task.title}
+            </h2>
+            <p class="mt-2 text-xs sm:text-sm leading-relaxed text-slate-600 dark:text-slate-400 line-clamp-2">
+              ${task.theme}
+            </p>
+          </div>
+
+          <!-- 下段：アクション表示 -->
+          <div class="mt-5 pt-3.5 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between text-xs">
+            <span class="font-medium ${isDone ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-400 dark:text-slate-500'}">
+              ${isDone ? '読了済み' : `${task.chapters.length}章の課題`}
+            </span>
+            <span class="inline-flex items-center gap-1 font-medium text-slate-600 dark:text-slate-300 group-hover:text-amber-600 dark:group-hover:text-amber-300 transition-colors">
+              <span>聖句を開く</span>
+              <svg class="w-3.5 h-3.5 transform group-hover:translate-x-0.5 transition-transform" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
+              </svg>
+            </span>
+          </div>
+        `;
+
+        // カードクリックでモーダルを開く（チェックボタン除外）
+        card.addEventListener('click', (e) => {
+          if (e.target.closest('.quick-check-btn')) return;
+          openModal(task.id);
+        });
+
+        // クイックチェックボタンのイベント
+        const checkBtn = card.querySelector('.quick-check-btn');
+        checkBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          toggleTaskCompletion(task.id);
+        });
+
+        grid.appendChild(card);
+      });
+    }
+
+    // 完了状態の切り替え
+    function toggleTaskCompletion(taskId) {
+      if (state.completed.has(taskId)) {
+        state.completed.delete(taskId);
+      } else {
+        state.completed.add(taskId);
+      }
+      saveCompleted();
+      renderCards();
+      updateProgressUI();
+
+      // モーダルが開いている場合はモーダル内のボタンも更新
+      if (state.activeTaskId === taskId) {
+        updateModalCompleteButton(taskId);
+      }
+    }
+
+    // 進捗ダッシュボードの更新
+    function updateProgressUI() {
+      const total = READING_TASKS.length;
+      const done = state.completed.size;
+      const percent = Math.round((done / total) * 100);
+
+      document.getElementById('completed-count').textContent = done;
+      document.getElementById('completed-percent').textContent = `${percent}%`;
+      document.getElementById('progress-bar').style.width = `${percent}%`;
+
+      const statusMsg = document.getElementById('status-message');
+      const celebrationBanner = document.getElementById('celebration-banner');
+
+      if (done === 0) {
+        statusMsg.textContent = '読書を始めましょう';
+        celebrationBanner.classList.add('hidden');
+      } else if (done < total) {
+        statusMsg.textContent = `残り ${total - done} 項目です`;
+        celebrationBanner.classList.add('hidden');
+      } else {
+        statusMsg.textContent = '全課題コンプリート！';
+        celebrationBanner.classList.remove('hidden');
+      }
+    }
+
+    // モーダルを開く
+    function openModal(taskId) {
+      const task = READING_TASKS.find(t => t.id === taskId);
+      if (!task) return;
+
+      state.activeTaskId = taskId;
+
+      document.getElementById('modal-step-badge').textContent = `STEP ${task.number}`;
+      document.getElementById('modal-book-label').textContent = task.bookName;
+      document.getElementById('modal-title').textContent = task.title;
+      document.getElementById('modal-theme').textContent = task.theme;
+      document.getElementById('modal-verse-ref').textContent = task.verseRef;
+      document.getElementById('modal-verse-text').textContent = task.verseText;
+      document.getElementById('modal-summary').textContent = task.summary;
+
+      // 公式聖典リンクボタンの生成
+      const linksContainer = document.getElementById('modal-chapter-links');
+      linksContainer.innerHTML = '';
+      task.chapters.forEach(ch => {
+        const url = getChurchScriptureUrl(task.bookSlug, ch);
+        const link = document.createElement('a');
+        link.href = url;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        link.className = 'inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-medium bg-slate-900 dark:bg-amber-500 text-white dark:text-slate-950 hover:bg-slate-800 dark:hover:bg-amber-400 transition-all shadow-sm';
+        link.innerHTML = `
+          <span>${task.bookName} ${ch}章 を開く</span>
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25" />
+          </svg>
+        `;
+        linksContainer.appendChild(link);
+      });
+
+      // メモの読み込み
+      const notesInput = document.getElementById('modal-notes');
+      notesInput.value = state.notes[task.id] || '';
+      document.getElementById('note-saved-indicator').classList.add('opacity-0');
+
+      // 前へ/次へボタン状態
+      const currentIndex = READING_TASKS.findIndex(t => t.id === taskId);
+      document.getElementById('modal-prev').disabled = currentIndex <= 0;
+      document.getElementById('modal-next').disabled = currentIndex >= READING_TASKS.length - 1;
+
+      updateModalCompleteButton(taskId);
+
+      // アニメーション表示
+      const modal = document.getElementById('scripture-modal');
+      const backdrop = document.getElementById('modal-backdrop');
+      const panel = document.getElementById('modal-panel');
+
+      modal.classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+
+      requestAnimationFrame(() => {
+        backdrop.classList.remove('opacity-0');
+        panel.classList.remove('opacity-0', 'translate-y-4');
+      });
+    }
+
+    function updateModalCompleteButton(taskId) {
+      const btn = document.getElementById('modal-complete-btn');
+      const isDone = state.completed.has(taskId);
+
+      if (isDone) {
+        btn.className = 'w-full py-3.5 px-5 rounded-2xl font-medium text-sm flex items-center justify-center gap-2 transition-all bg-emerald-600 hover:bg-emerald-500 text-white shadow-sm';
+        btn.innerHTML = `
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+          </svg>
+          <span>完了済み（クリックで未読に戻す）</span>
+        `;
+      } else {
+        btn.className = 'w-full py-3.5 px-5 rounded-2xl font-medium text-sm flex items-center justify-center gap-2 transition-all bg-slate-900 dark:bg-white text-white dark:text-slate-900 hover:opacity-90 shadow-sm';
+        btn.innerHTML = `
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          <span>この課題を読了としてマークする</span>
+        `;
+      }
+    }
+
+    function closeModal() {
+      const modal = document.getElementById('scripture-modal');
+      const backdrop = document.getElementById('modal-backdrop');
+      const panel = document.getElementById('modal-panel');
+
+      backdrop.classList.add('opacity-0');
+      panel.classList.add('opacity-0', 'translate-y-4');
+
+      setTimeout(() => {
+        modal.classList.add('hidden');
+        document.body.style.overflow = '';
+        state.activeTaskId = null;
+      }, 220);
+    }
+
+    // 各種イベントリスナーの登録
+    function bindEvents() {
+      document.getElementById('theme-toggle').addEventListener('click', toggleTheme);
+
+      // フィルターボタン
+      document.querySelectorAll('.filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.filter = btn.dataset.filter;
+          document.querySelectorAll('.filter-btn').forEach(b => {
+            b.className = 'filter-btn px-3 py-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-all';
+          });
+          btn.className = 'filter-btn px-3 py-1.5 rounded-lg bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm transition-all';
+          renderCards();
+        });
+      });
+
+      // モーダル操作
+      document.getElementById('modal-close').addEventListener('click', closeModal);
+      document.getElementById('modal-backdrop').addEventListener('click', closeModal);
+
+      document.getElementById('modal-complete-btn').addEventListener('click', () => {
+        if (state.activeTaskId !== null) {
+          toggleTaskCompletion(state.activeTaskId);
+        }
+      });
+
+      document.getElementById('modal-prev').addEventListener('click', () => {
+        const idx = READING_TASKS.findIndex(t => t.id === state.activeTaskId);
+        if (idx > 0) openModal(READING_TASKS[idx - 1].id);
+      });
+
+      document.getElementById('modal-next').addEventListener('click', () => {
+        const idx = READING_TASKS.findIndex(t => t.id === state.activeTaskId);
+        if (idx < READING_TASKS.length - 1) openModal(READING_TASKS[idx + 1].id);
+      });
+
+      // メモの自動保存
+      let noteTimer = null;
+      document.getElementById('modal-notes').addEventListener('input', (e) => {
+        if (state.activeTaskId === null) return;
+        state.notes[state.activeTaskId] = e.target.value;
+        saveNotes();
+        renderCards();
+
+        const indicator = document.getElementById('note-saved-indicator');
+        indicator.classList.remove('opacity-0');
+        clearTimeout(noteTimer);
+        noteTimer = setTimeout(() => {
+          indicator.classList.add('opacity-0');
+        }, 1500);
+      });
+
+      // 聖句コピー機能
+      document.getElementById('copy-verse-btn').addEventListener('click', () => {
+        const ref = document.getElementById('modal-verse-ref').textContent;
+        const text = document.getElementById('modal-verse-text').textContent;
+        const combined = `${ref}\n${text}`;
+
+        const tempArea = document.createElement('textarea');
+        tempArea.value = combined;
+        document.body.appendChild(tempArea);
+        tempArea.select();
+        try {
+          document.execCommand('copy');
+          const label = document.getElementById('copy-verse-label');
+          label.textContent = 'コピーしました';
+          setTimeout(() => {
+            label.textContent = '聖句をコピー';
+          }, 1800);
+        } catch (err) {
+          console.error('Copy failed', err);
+        }
+        document.body.removeChild(tempArea);
+      });
+
+      // リセット確認モーダル
+      const resetModal = document.getElementById('reset-modal');
+      document.getElementById('reset-trigger').addEventListener('click', () => {
+        resetModal.classList.remove('hidden');
+        resetModal.classList.add('flex');
+      });
+      const closeResetModal = () => {
+        resetModal.classList.add('hidden');
+        resetModal.classList.remove('flex');
+      };
+      document.getElementById('reset-cancel').addEventListener('click', closeResetModal);
+      document.getElementById('reset-backdrop').addEventListener('click', closeResetModal);
+      document.getElementById('reset-confirm').addEventListener('click', () => {
+        state.completed.clear();
+        saveCompleted();
+        renderCards();
+        updateProgressUI();
+        closeResetModal();
+      });
+
+      // Escキーでモーダルを閉じる
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          if (!document.getElementById('scripture-modal').classList.contains('hidden')) {
+            closeModal();
+          }
+          if (!resetModal.classList.contains('hidden')) {
+            closeResetModal();
+          }
+        }
+      });
+    }
+
+    window.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>
